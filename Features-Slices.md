@@ -18,16 +18,16 @@ For Commands, we can have them implemented like the following image:
 Similar to the Queries, for a Command a Request is triggered, but since MediatR offers the possibility to control the pipeline execution flow by including a `PipelineBehavior` before the `RequestHandler`, we use this to include some flow control logic to perform validations and checks prior to the `RequestHandler` execution so we don't have to repeat the same code in every single command handler. Then we can of course proceed with the execution of the `RequestHandler` or just return a Response directly.
 
 
-## Commands and Queries classes:
-In order to follow DRY principle, Monaco offers some classes to simplify the general handling of Queries and Commands.
+## Commands and Queries objects:
+In order to follow DRY principle, Monaco offers some classes to simplify the general handling of Queries and Commands. Strictly speaking, the current implementation of these is by using C# Records. This is because Commands and Queries are expected to be immutable (once they've been built, they should remain the same during the entire execution of the request), so it makes sense to represent them as Records instead of Classes.
 
 ### Queries
-There are 4 base classes that allow to simplify your Queries declaration and they all implement the interface `IRequest<TResponse>` to represent a request for MediatR:
-- `QueryBase<T>`: a generic class that will represent a query that will return whatever the user has declared. It receives a list of parameters represented by a list of key-value pairs that have a string key and a value of StringValues, meaning that it can contain a string or a list of strings.
+There are 4 base records that allow to simplify your Queries declaration and they all implement the interface `IRequest<TResponse>` to represent a request for MediatR:
+- `QueryBase<T>`: a generic record that will represent a query that will return whatever the user has declared. It receives a list of parameters represented by a list of key-value pairs that have a string key and a value of StringValues, meaning that it can contain a string or a list of strings.
 Useful for most of queries that need to receive any kind of parameters and return any kind of data.
 It contains several methods to facilitate the retrieval of strongly typed parameters from the parameters list.
-- `QueryPagedBase<T>`: it's a generic class that inherits from `QueryBase<T>` and always returns a `Page<T>` as result. Useful for receiving any kind of parameters and return a paged set of results.
-- `QueryByIdBase<T>`: it's a generic class that receives an ID as parameter and returns a single result in response. Useful for retrieving a record based on its ID.
+- `QueryPagedBase<T>`: it's a generic record that inherits from `QueryBase<T>` and always returns a `Page<T>` as result. Useful for receiving any kind of parameters and return a paged set of results.
+- `QueryByIdBase<T>`: it's a generic record that receives an ID as parameter and returns a single result in response. Useful for retrieving a record based on its ID.
 - `QueryByKeyBase<T>`: Similar to `QueryByIdBase` and `QueryBase`, but it offers a generic declaration of the lookup field to use for retrieving the record/s.
 	
 ### Commands
@@ -46,4 +46,4 @@ Based on these 2 different types of results, Monaco's Commands are also split in
 - `CommandBase<TResult>`: exact same as `CommandBase`, but it will return an `ICommandResult<TResult>` instead. Useful for cases like the creation of a resource on a REST API and subsequent return of a `201-Created` with the DTO of the newly created resource.
 
 
-It's important to note that these classes are meant to be mere helpers for resolving the most common use cases. By no means Monaco intends to restrict the implementation of Commands and Queries to these components and anyone is free to create new ones implementing straight from `IRequest<TResponse>`. In fact, it's what it's expected to be done for cases where there's no need of validating and responding to the caller, for example: when triggering commands from a message consumer in a Service Bus, which makes no sense to respond a validation message to the bus because there's no one listening anymore.
+It's important to note that these records are meant to be mere helpers for resolving the most common use cases. By no means Monaco intends to restrict the implementation of Commands and Queries to these components and anyone is free to create new ones implementing straight from `IRequest<TResponse>`. In fact, it's what it's expected to be done for cases where there's no need of validating and responding to the caller, for example: when triggering commands from a message consumer in a Service Bus, which makes no sense to respond a validation message to the bus because there's no one listening anymore for the response.
