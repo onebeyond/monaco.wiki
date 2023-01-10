@@ -41,9 +41,13 @@ For this purpose, our Commands always return one of these 2 types:
   - `ItemNotFound`: a boolean property indicating whether the validation for checking the existance of an existing record was a failure or not.
 - `ICommandResult<T>`: Derives from `ICommandResult` to also include a `T Result` property to return whatever type of data might be desired to return. Useful for returning a `201-Created` result on a REST API where it might be needed to return a DTO of the recently created record.
 
-Based on these 2 different types of results, Monaco's Commands are also split into 2 types, which, similarly to the Queries, also implement IRequest<TResponse> to represent a request for MediatR:
-- `CommandBase`: It allows to optionally pass an ID as parameter or just use the default ctor. Can be used for either creation of new records or edition/deletion of existing ones and will only return an ICommandResult.
+Based on these 2 different types of results, Monaco's Commands are also split into 2 types, which, similarly to the Queries, also implement `IRequest<TResponse>` to represent a request for MediatR:
+- `CommandBase`: It allows to optionally pass an ID as parameter or just use the default ctor. Can be used for either creation of new records or edition/deletion of existing ones and will only return an `ICommandResult`.
 - `CommandBase<TResult>`: exact same as `CommandBase`, but it will return an `ICommandResult<TResult>` instead. Useful for cases like the creation of a resource on a REST API and subsequent return of a `201-Created` with the DTO of the newly created resource.
 
 
 It's important to note that these records are meant to be mere helpers for resolving the most common use cases. By no means Monaco intends to restrict the implementation of Commands and Queries to these components and anyone is free to create new ones implementing straight from `IRequest<TResponse>`. In fact, it's what it's expected to be done for cases where there's no need of validating and responding to the caller, for example: when triggering commands from a message consumer in a Service Bus, which makes no sense to respond a validation message to the bus because there's no one listening anymore for the response.
+
+### Concurrency handling
+
+Along with the default PipelineBehaviors for handling validations for any `CommandBase`-derived command, Monaco also includes another one for performing a few retries when the execution of such Commands throws a `DbUpdateConcurrencyException`, which means there has been a concurrent update when a given record and more than 1 process have been attempting to update the same record at the same time. The default behavior is to just perform a retry with exponential back-off, taking a bit longer to retry if the exception keeps occurring multiple times.
