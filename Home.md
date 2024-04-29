@@ -33,6 +33,6 @@
   - [Types of validations](Validations#types-of-validations)
 - [Application configuration](Application-configuration)
 - [Template options](Template-options)
-
+- [Examples](Examples)
 
 _**`[Wiki still in construction]`**_
