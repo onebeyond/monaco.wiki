@@ -34,5 +34,6 @@
 - [Application configuration](Application-configuration)
 - [Template options](Template-options)
 - [Examples](Examples)
+  - [Using Monaco Template with Keycloak](Using-monaco-with-keycloak)
 
 _**`[Wiki still in construction]`**_
